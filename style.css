@@ -1,0 +1,113 @@
+:root {
+    --azul-profmat: #1a3a5f;
+    --bg-card: rgba(255, 255, 255, 0.92);
+    --cor-linear: #3b71ca;
+    --cor-quadratica: #54a07d;
+    --cor-exponencial: #f3b14e;
+    --cor-modular: #8a74bd;
+    --cor-mersenne: #50a1b3;
+}
+
+body {
+    margin: 0;
+    padding: 0;
+    font-family: 'Segoe UI', sans-serif;
+    background: url('fundo.png') no-repeat center center fixed;
+    background-size: cover;
+    color: var(--azul-profmat);
+    min-height: 100vh;
+}
+
+.container {
+    max-width: 1200px; /* Largura total para abraçar os 5 cards */
+    margin: 0 auto;
+    padding: 30px 10px;
+}
+
+header {
+    text-align: center;
+    margin-bottom: 30px;
+    background: var(--bg-card);
+    padding: 20px;
+    border-radius: 15px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+}
+
+header h1 {
+    margin: 0;
+    font-size: 1.8rem;
+}
+
+/* ALINHAMENTO HORIZONTAL DOS 5 CARDS */
+.hub-grid {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between; /* Distribui o espaço entre eles */
+    align-items: stretch;
+    gap: 10px; /* Espaço pequeno para caberem todos */
+}
+
+.card {
+    background: var(--bg-card);
+    border: 1px solid #ddd;
+    border-radius: 12px;
+    padding: 15px;
+    width: 18%; /* Garante que 5 caibam (18% x 5 = 90% da largura) */
+    text-align: center;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    transition: transform 0.3s;
+}
+
+.card:hover {
+    transform: translateY(-8px);
+}
+
+.card-icon {
+    font-family: "Times New Roman", serif;
+    font-size: 2rem;
+    font-style: italic;
+    margin-bottom: 10px;
+    opacity: 0.7;
+}
+
+.card h3 {
+    font-size: 0.95rem;
+    margin: 10px 0;
+}
+
+.card p {
+    font-size: 0.8rem;
+    color: #444;
+    line-height: 1.3;
+    margin-bottom: 15px;
+}
+
+/* BOTÕES COLORIDOS */
+.btn-explorar {
+    display: block;
+    padding: 8px;
+    color: white;
+    text-decoration: none;
+    border-radius: 6px;
+    font-weight: bold;
+    font-size: 0.85rem;
+}
+
+/* CORES POR MÓDULO */
+.card-linear { border-top: 5px solid var(--cor-linear); }
+.card-linear .btn-explorar { background: var(--cor-linear); }
+
+.card-quadratica { border-top: 5px solid var(--cor-quadratica); }
+.card-quadratica .btn-explorar { background: var(--cor-quadratica); }
+
+.card-exponencial { border-top: 5px solid var(--cor-exponencial); }
+.card-exponencial .btn-explorar { background: var(--cor-exponencial); }
+
+.card-modular { border-top: 5px solid var(--cor-modular); }
+.card-modular .btn-explorar { background: var(--cor-modular); }
+
+.card-mersenne { border-top: 5px solid var(--cor-mersenne); }
+.card-mersenne .btn-explorar { background: var(--cor-mersenne); }

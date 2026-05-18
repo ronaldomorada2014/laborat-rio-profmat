@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Módulo 4 | Criptoanálise e Congruências</title>
+    <link rel="stylesheet" href="../style.css">
+    <style>
+        .investigacao-container { background: var(--bg-card); padding: 30px; border-radius: 15px; margin-top: 20px; border: 1px solid #ddd; text-align: center; }
+        .alert-box { background: #fff3cd; color: #856404; border: 1px solid #ffeeba; padding: 15px; border-radius: 8px; margin-bottom: 25px; text-align: left; line-height: 1.5; }
+        .terminal-header { background: #2c3e50; color: #ecf0f1; padding: 10px 15px; border-radius: 8px 8px 0 0; text-align: left; font-family: monospace; font-size: 0.85rem; display: flex; justify-content: space-between; }
+        .table-wrapper { display: flex; flex-direction: column; align-items: center; margin: 0 0 20px 0; }
+        table { width: 350px; border-collapse: collapse; background: white; font-size: 0.9rem; border: 1px solid #2c3e50; border-top: none; }
+        th, td { border: 1px solid #ddd; padding: 12px; text-align: center; }
+        th { background-color: #f8f9fa; color: #2c3e50; }
+        .input-destaque { padding: 8px; border: 2px solid #2980b9; border-radius: 5px; width: 110px; text-align: center; font-size: 1rem; font-weight: bold; }
+        .pergunta-bloco { display: none; margin: 20px auto; padding: 15px; background: #fff; border-left: 5px solid #2980b9; border-radius: 5px; max-width: 600px; text-align: left; }
+        .feedback { margin-top: 10px; padding: 10px; border-radius: 5px; display: none; font-size: 0.9rem; font-weight: bold; }
+        .correto { background: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+        .errado { background: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+        .btn-acao { border: none; cursor: pointer; padding: 12px 20px; border-radius: 8px; font-weight: bold; color: white; margin: 10px; transition: 0.3s; }
+        .painel-deducao { display: none; margin-top: 25px; padding: 20px; background: #e8f4f8; border: 2px dashed #2980b9; border-radius: 10px; text-align: left; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <nav><a href="../index.html" style="text-decoration: none; font-weight: bold;">← Menu Principal</a></nav>
+        
+        <header>
+            <h2>Missão: Operação Quebra de Criptografia</h2>
+            <p>Monitore os pacotes de dados e explore a falha matemática do sistema de segurança.</p>
+        </header>
+
+        <section class="investigacao-container">
+            <div class="alert-box">
+                <strong>🚨 RELATÓRIO DA MISSÃO:</strong><br>
+                Um servidor de jogos seguro está gerando chaves de autenticação baseadas em potências numéricas. No entanto, nossa equipe descobriu uma <strong>falha crítica de segurança</strong>: o algoritmo do firewall valida o acesso analisando exclusivamente o <strong>último algarismo (a casa das unidades)</strong> dos códigos gerados.<br><br>
+                Sua missão como criptoanalista é interceptar os primeiros pacotes de dados, mapear o "rastro digital" deixado por esse último dígito e usá-lo para prever chaves futuras gigantescas sem precisar calculá-las por inteiro.
+            </div>
+
+            <div id="setup-inicial">
+                <p><strong>Selecione qual servidor de segurança você deseja interceptar para iniciar a varredura do rastro:</strong></p>
+                <button onclick="iniciarLaboratorio('base2')" class="btn-acao" style="background: #2980b9;">Servidor Alpha (Chaves de Base 2)</button>
+                <button onclick="iniciarLaboratorio('base3')" class="btn-acao" style="background: #d35400;">Servidor Beta (Chaves de Base 3)</button>
+            </div>
+
+            <div id="area-trabalho" style="display:none;">
+                <div id="contexto-texto" style="margin-bottom: 15px; font-weight: bold; color: #2c3e50; font-family: monospace;"></div>
+                
+                <div class="table-wrapper">
+                    <div class="terminal-header" style="width: 320px;">
+                        <span>🛰️ INTERCEPTAÇÃO_DE_PACOTES.LOG</span>
+                        <span style="color: #2ecc71;">ONLINE</span>
+                    </div>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th id="col-expoente">Código Gerador (x)</th>
+                                <th id="col-potencia">Chave Completa</th>
+                                <th>Último Dígito Verificador</th>
+                            </tr>
+                        </thead>
+                        <tbody id="corpo-tabela"></tbody>
+                    </table>
+                </div>
+
+                <div id="p1" class="pergunta-bloco">
+                    <p><strong>1. Varredura do Padrão:</strong> Analisando o histórico do Último Dígito Verificador capturado pelo terminal, o rastro digital muda de forma totalmente imprevisível ou você detectou uma repetição em loop?</p>
+                    <button onclick="validarP1(false)" class="btn-acao" style="background: #7f8c8d; font-size: 0.8rem;">Os dígitos mudam ao acaso, sem qualquer padrão</button>
+                    <button onclick="validarP1(true)" class="btn-acao" style="background: #7f8c8d; font-size: 0.8rem;">Os dígitos estão presos em uma sequência cíclica</button>
+                    <div id="f1" class="feedback"></div>
+                </div>
+
+                <div id="p2" class="pergunta-bloco">
+                    <p><strong>2. Período da Falha:</strong> Para que possamos antecipar os códigos do sistema, precisamos medir o tamanho exato desse loop. De quantos em quantos pacotes a sequência de dígitos verificadores se repete por completo?</p>
+                    <input type="number" id="resp2" class="input-destaque" placeholder="Tamanho">
+                    <button onclick="validarP2()" class="btn-acao" style="background: #2980b9; padding: 5px 15px;">Confirmar Período</button>
+                    <div id="f2" class="feedback"></div>
+                </div>
+
+                <div id="p3" class="pergunta-bloco">
+                    <p id="texto-p3"><strong>3. Teste de Invasão Local:</strong> O firewall ocultou os dados dos pacotes 5 e 6. Baseado na ordem do ciclo de segurança que você mapeou, qual deve ser o dígito verificador exato para o pacote <strong>x = 5</strong>?</p>
+                    <input type="number" id="resp3" class="input-destaque">
+                    <button onclick="validarP3()" class="btn-acao" style="background: #2980b9; padding: 5px 15px;">Testar Chave</button>
+                    <div id="f3" class="feedback"></div>
+                </div>
+
+                <div id="p4" class="pergunta-bloco">
+                    <p><strong>4. A Fraqueza Algorítmica:</strong> Descobrimos que o sistema usa uma divisão matemática interna. Se dividirmos o número de qualquer pacote pelo tamanho do ciclo que você descobriu (4), qual parte dessa operação matemática aponta diretamente para a posição do dígito correspondente dentro do loop?</p>
+                    <button onclick="validarP4(false)" class="btn-acao" style="background: #7f8c8d; font-size: 0.8rem;">O Quociente (quantas vezes o ciclo rodou)</button>
+                    <button onclick="validarP4(true)" class="btn-acao" style="background: #7f8c8d; font-size: 0.8rem;">O Resto da divisão (a sobra do ciclo)</button>
+                    <div id="f4" class="feedback"></div>
+                </div>
+
+                <div id="p5" class="pergunta-bloco">
+                    <p id="texto-p5"></p>
+                    <input type="number" id="resp5" class="input-destaque">
+                    <button onclick="validar5()" class="btn-acao" style="background: #2980b9; padding: 5px 15px;">Forçar Acesso</button>
+                    <div id="f5" class="feedback"></div>
+                </div>
+
+                <div id="deducao-final" class="painel-deducao"></div>
+            </div>
+        </section>
+    </div>
+    <script src="../scripts/congruencia.js"></script>
+</body>
+</html>

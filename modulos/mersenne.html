@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Módulo 5 | Laboratório Diofantino e Mersenne</title>
+    <link rel="stylesheet" href="../style.css">
+    <style>
+        .investigacao-container { background: var(--bg-card); padding: 30px; border-radius: 15px; margin-top: 20px; border: 1px solid #ddd; text-align: center; }
+        .intro-box { background: #e8f4f8; color: #2c3e50; border-left: 5px solid #2980b9; padding: 18px; border-radius: 4px; margin-bottom: 25px; text-align: left; line-height: 1.6; }
+        .controles-painel { background: #f8f9fa; border: 1px solid #e2e8f0; padding: 20px; border-radius: 10px; margin-bottom: 25px; display: flex; flex-wrap: wrap; justify-content: center; gap: 20px; }
+        .controle-grupo { display: flex; flex-direction: column; align-items: center; font-weight: bold; color: #34495e; }
+        .seletor-num { padding: 8px; border: 2px solid #bdc3c7; border-radius: 6px; width: 80px; text-align: center; font-size: 1rem; margin-top: 5px; }
+        .seletor-num:focus { border-color: #2980b9; outline: none; }
+        .table-wrapper { display: flex; flex-direction: column; align-items: center; margin: 25px 0; overflow-x: auto; width: 100%; }
+        table { width: 100%; max-width: 650px; border-collapse: collapse; background: white; border: 1px solid #34495e; }
+        th, td { border: 1px solid #e2e8f0; padding: 12px; text-align: center; white-space: nowrap; font-size: 0.88rem; }
+        th { background-color: #34495e; color: white; font-weight: 600; }
+        .pergunta-bloco { display: none; margin: 20px auto; padding: 20px; background: #fff; border-left: 5px solid #8e44ad; border-radius: 5px; max-width: 650px; text-align: left; box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
+        .feedback { margin-top: 12px; padding: 12px; border-radius: 5px; display: none; font-size: 0.95rem; font-weight: bold; }
+        .correto { background: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+        .errado { background: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+        .btn-principal { background: #2980b9; color: white; border: none; padding: 12px 25px; border-radius: 6px; font-weight: bold; cursor: pointer; transition: 0.2s; }
+        .btn-principal:hover { background: #2171a3; }
+        .btn-opcao { background: #f1f3f5; color: #2c3e50; border: 1px solid #ced4da; padding: 10px 15px; border-radius: 6px; cursor: pointer; margin: 5px; font-weight: 500; transition: 0.2s; width: 100%; text-align: left; }
+        .btn-opcao:hover { background: #e9ecef; }
+        .painel-formalizacao { display: none; margin-top: 30px; padding: 25px; background: #f4ecf7; border: 2px dashed #8e44ad; border-radius: 10px; text-align: left; line-height: 1.6; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <nav><a href="../index.html" style="text-decoration: none; font-weight: bold;">← Menu Principal</a></nav>
+        
+        <header>
+            <h2>Módulo 5: Investigação Experimental Diofantina</h2>
+            <p>Explore as propriedades estruturais de números de Mersenne e a raridade de soluções em potências de ordem superior.</p>
+        </header>
+
+        <section class="investigacao-container">
+            <div class="intro-box">
+                <strong>🔬 LABORATÓRIO CIENTÍFICO FINAL:</strong><br>
+                Após mapear variações lineares, áreas quadráticas, crescimento geométrico e ciclos modulares, você alcançou o ápice do nosso produto digital. Aqui, sua missão é atuar como um matemático experimental. Você vai investigar o comportamento da equação diofantina exponencial:
+                <div style="text-align: center; margin: 10px 0; font-size: 1.2rem; font-weight: bold; color: #8e44ad;">
+                    (M<sub>n</sub>)<sup>x</sup> + 8<sup>y</sup> = z<sup>2</sup>
+                </div>
+                Onde <strong>M<sub>n</sub> = 2<sup>n</sup> - 1</strong> é um Número de Mersenne. Através do poder do cálculo finito, vamos observar o comportamento dos resíduos e testar a hipótese de existência de quadrados perfeitos inteiros.
+            </div>
+
+            <div class="controles-painel">
+                <div class="controle-grupo">
+                    <label for="param-n">Mersenne (n)</label>
+                    <input type="number" id="param-n" class="seletor-num" min="2" max="8" value="3">
+                    <span style="font-size:0.75rem; color:#7f8c8d; font-weight:normal;">Limites: 2 a 8</span>
+                </div>
+                <div class="controle-grupo">
+                    <label for="param-x">Expoente (x)</label>
+                    <input type="number" id="param-x" class="seletor-num" min="1" max="3" value="1">
+                    <span style="font-size:0.75rem; color:#7f8c8d; font-weight:normal;">Limites: 1 a 3</span>
+                </div>
+                <div class="controle-grupo">
+                    <label for="param-y">Expoente (y)</label>
+                    <input type="number" id="param-y" class="seletor-num" min="1" max="5" value="2">
+                    <span style="font-size:0.75rem; color:#7f8c8d; font-weight:normal;">Limites: 1 a 5</span>
+                </div>
+                <div class="controle-grupo" style="justify-content: flex-end;">
+                    <button onclick="gerarLaboratorio()" class="btn-principal">Iniciar Varredura</button>
+                </div>
+            </div>
+
+            <div id="area-trabalho-m5" style="display:none;">
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Parâmetro (n)</th>
+                                <th>Mersenne: M<sub>n</sub> = 2<sup>n</sup> - 1</th>
+                                <th>Expressão Analisada: (M<sub>n</sub>)<sup>x</sup> + 8<sup>y</sup></th>
+                                <th>Resultado Numérico</th>
+                                <th>Quadrado Perfeito? (z²)</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tabela-corpo-m5"></tbody>
+                    </table>
+                </div>
+
+                <div id="m5-p1" class="pergunta-bloco">
+                    <p><strong>1. Observação de Escopo:</strong> À medida que aumentamos o valor do expoente natural <i>n</i>, o que acontece estruturalmente com o comportamento numérico do número de Mersenne M<sub>n</sub> = 2<sup>n</sup> - 1?</p>
+                    <button onclick="validarM5P1(false)" class="btn-opcao">A) Ele cresce de forma linear, mantendo uma razão de soma constante.</button>
+                    <button onclick="validarM5P1(true)" class="btn-opcao">B) Ele apresenta crescimento acelerado de ordem geométrica exponencial.</button>
+                    <button onclick="validarM5P1(false)" class="btn-opcao">C) O valor converge para um limite fixo estabilizado.</button>
+                    <div id="m5-f1" class="feedback"></div>
+                </div>
+
+                <div id="m5-p2" class="pergunta-bloco">
+                    <p><strong>2. Análise de Paridade Imutável:</strong> Para qualquer valor de <i>n</i> ≥ 2, o número de Mersenne M<sub>n</sub> = 2<sup>n</sup> - 1 será obrigatoriamente classificado como um número par ou ímpar?</p>
+                    <button onclick="validarM5P2(true)" class="btn-opcao">A) Sempre ÍMPAR, pois 2<sup>n</sup> é estritamente par e a subtração de 1 unidade altera a paridade.</button>
+                    <button onclick="validarM5P2(false)" class="btn-opcao">B) Sempre PAR, porque a base das potências geradoras primárias é o número 2.</button>
+                    <div id="m5-f2" class="feedback"></div>
+                </div>
+
+                <div id="m5-p3" class="pergunta-bloco">
+                    <p><strong>3. Decomposição de Base Composta:</strong> Analisando o segundo termo da nossa soma diofantina, o elemento 8<sup>y</sup> pode ser decomposto e escrito de forma equivalente como uma potência de base elementar 2?</p>
+                    <button onclick="validarM5P3(false)" class="btn-opcao">A) Não, porque o número 8 e o número 2 pertencem a classes aritméticas distintas.</button>
+                    <button onclick="validarM5P3(true)" class="btn-opcao">B) Sim, visto que 8 = 2<sup>3</sup>, a lei dos expoentes nos garante que 8<sup>y</sup> = (2<sup>3</sup>)<sup>y</sup> = 2<sup>3y</sup>.</button>
+                    <div id="m5-f3" class="feedback"></div>
+                </div>
+
+                <div id="m5-p4" class="pergunta-bloco">
+                    <p><strong>4. Natureza Estrutural de z²:</strong> Se M<sub>n</sub> é sempre Ímpar (logo, qualquer potência dele permanece ímpar) e 8<sup>y</sup> é sempre Par, o resultado da soma (M<sub>n</sub>)<sup>x</sup> + 8<sup>y</sup> será sempre um número Ímpar. Para que essa expressão gere um quadrado perfeito legítimo z<sup>2</sup>, qual deve ser a natureza do número inteiro de origem <i>z</i>?</p>
+                    <button onclick="validarM5P4(false)" class="btn-opcao">A) O inteiro <i>z</i> precisa ser um número par.</button>
+                    <button onclick="validarM5P4(true)" class="btn-opcao">B) O inteiro <i>z</i> precisa ser obrigatoriamente um número ímpar.</button>
+                    <div id="m5-f4" class="feedback"></div>
+                </div>
+
+                <div id="m5-p5" class="pergunta-bloco">
+                    <p><strong>5. Escopo da Ferramenta Computacional:</strong> O rastreamento por força bruta realizado pelo nosso simulador matemático prova de forma definitiva a validade da equação diofantina para o conjunto infinito dos números inteiros?</p>
+                    <button onclick="validarM5P5(false)" class="btn-opcao">A) Sim, pois se o computador testar e não achar falhas, a regra passa a valer para o infinito.</button>
+                    <button onclick="validarM5P5(true)" class="btn-opcao">B) Não, a varredura algorítmica apenas investiga intervalos finitos para apoiar o levantamento de conjecturas experimentais.</button>
+                    <div id="m5-f5" class="feedback"></div>
+                </div>
+
+                <div id="m5-p6" class="pergunta-bloco">
+                    <p><strong>6. O Papel Estratégico das Congruências:</strong> No contexto da Teoria dos Números de nível avançado, por que analisar os restos das divisões por um módulo fixo (aritmética modular) é útil ao investigar equações diofantinas exponenciais complexas?</p>
+                    <button onclick="validarM5P6(true)" class="btn-opcao">A) ... se uma equação não possuir solução consistente sob a ótica dos restos (módulos), podemos provar matematicamente a total impossibilidade de soluções nos inteiros, eliminando buscas infinitas inúteis.</button>
+                    <button onclick="validarM5P6(false)" class="btn-opcao">B) Porque os módulos servem exclusivamente para acelerar a velocidade de processamento de hardware do computador.</button>
+                    <div id="m5-f6" class="feedback"></div>
+                </div>
+
+                <div id="m5-formalizacao" class="painel-formalizacao"></div>
+            </div>
+        </section>
+    </div>
+    <script src="../scripts/mersenne.js"></script>
+</body>
+</html>

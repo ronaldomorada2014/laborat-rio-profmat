@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Módulo Exponencial | Investigação de Fatores</title>
+    <link rel="stylesheet" href="../style.css">
+    <style>
+        .investigacao-container { background: var(--bg-card); padding: 30px; border-radius: 15px; margin-top: 20px; border: 1px solid #ddd; text-align: center; }
+        .table-wrapper { display: flex; justify-content: center; margin: 20px 0; }
+        table { width: 350px; border-collapse: collapse; background: white; font-size: 0.9rem; }
+        th, td { border: 1px solid #ddd; padding: 12px; text-align: center; }
+        th { background-color: #f8f9fa; color: #2c3e50; }
+        .input-destaque { padding: 8px; border: 2px solid #9b59b6; border-radius: 5px; width: 110px; text-align: center; }
+        .pergunta-bloco { display: none; margin: 20px auto; padding: 15px; background: #fff; border-left: 5px solid #9b59b6; border-radius: 5px; max-width: 600px; text-align: left; }
+        .feedback { margin-top: 10px; padding: 10px; border-radius: 5px; display: none; font-size: 0.9rem; font-weight: bold; }
+        .correto { background: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+        .errado { background: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+        .btn-acao { border: none; cursor: pointer; padding: 12px 20px; border-radius: 8px; font-weight: bold; color: white; margin: 10px; transition: 0.3s; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <nav><a href="../index.html" style="text-decoration: none; font-weight: bold;">← Menu Principal</a></nav>
+        
+        <header>
+            <h2>Investigação: O Rastro do Crescimento Geométrico</h2>
+            <p>Descubra como os fatores multiplicativos moldam a evolução dos dados.</p>
+        </header>
+
+        <section class="investigacao-container">
+            <div id="setup-inicial">
+                <p><strong>Selecione o cenário de análise controlada:</strong></p>
+                <button onclick="iniciarLaboratorio('proliferação')" class="btn-acao" style="background: #8e44ad;">Cenário A: Proliferação em Laboratório</button>
+                <button onclick="iniciarLaboratorio('filtração')" class="btn-acao" style="background: #16a085;">Cenário B: Sistema de Filtração Sucessiva</button>
+            </div>
+
+            <div id="area-trabalho" style="display:none;">
+                <div id="contexto-texto" style="margin-bottom: 15px; font-style: italic; font-weight: bold;"></div>
+                
+                <div class="table-wrapper">
+                    <table>
+                        <thead><tr><th>Etapa / Tempo (x)</th><th>Resultado Medido (f(x))</th></tr></thead>
+                        <tbody id="corpo-tabela"></tbody>
+                    </table>
+                </div>
+
+                <div id="p1" class="pergunta-bloco">
+                    <p><strong>1. Comportamento das Diferenças:</strong> Se você subtrair os valores das etapas (ex: f(1)-f(0), f(2)-f(1)), a diferença encontrada é constante como na função afim?</p>
+                    <button onclick="validarP1(false)" class="btn-acao" style="background: #95a5a6; font-size: 0.8rem;">Sim, a diferença é constante</button>
+                    <button onclick="validarP1(true)" class="btn-acao" style="background: #95a5a6; font-size: 0.8rem;">Não, as diferenças também estão mudando</button>
+                    <div id="f1" class="feedback"></div>
+                </div>
+
+                <div id="p2" class="pergunta-bloco">
+                    <p><strong>2. Operador Constante:</strong> Se descontarmos a porção que não varia, qual operação matemática constante está agindo para mover os dados de uma linha para a outra?</p>
+                    <select id="resp2" class="input-destaque" style="width: 200px;">
+                        <option value="">Selecione...</option>
+                        <option value="soma">Somas sucessivas</option>
+                        <option value="multiplicacao">Multiplicações sucessivas</option>
+                    </select>
+                    <button onclick="validarP2()" class="btn-acao" style="background: #9b59b6; padding: 5px 15px;">Verificar</button>
+                    <div id="f2" class="feedback"></div>
+                </div>
+
+                <div id="p3" class="pergunta-bloco">
+                    <p><strong>3. Extrapolação:</strong> Seguindo o rastro desse fator multiplicador/divisor, qual deve ser o valor correto para <strong>x = 4</strong>?</p>
+                    <input type="number" id="resp3" class="input-destaque">
+                    <button onclick="validarP3()" class="btn-acao" style="background: #9b59b6; padding: 5px 15px;">Verificar</button>
+                    <div id="f3" class="feedback"></div>
+                </div>
+
+                <div id="p4" class="pergunta-bloco">
+                    <p id="texto-p4"></p>
+                    <input type="number" id="resp4" class="input-destaque">
+                    <button onclick="validarP4()" class="btn-acao" style="background: #9b59b6; padding: 5px 15px;">Verificar</button>
+                    <div id="f4" class="feedback"></div>
+                </div>
+
+                <div id="p5" class="pergunta-bloco">
+                    <p><strong>5. Elemento de Barreira (Assíntota/Termo c):</strong> Mesmo que o processo avance indefinidamente, os valores parecem estar ancorados ou se aproximando de qual valor constante?</p>
+                    <input type="number" id="resp5" class="input-destaque">
+                    <button onclick="validarP5()" class="btn-acao" style="background: #9b59b6; padding: 5px 15px;">Verificar</button>
+                    <div id="f5" class="feedback"></div>
+                </div>
+
+                <div id="p6" class="pergunta-bloco">
+                    <p><strong>6. A Conclusão Algébrica:</strong> Qual estrutura de lei matemática descreve o rastro desse fenômeno?</p>
+                    <div id="opcoes-lei"></div>
+                    <div id="f6" class="feedback"></div>
+                </div>
+            </div>
+        </section>
+    </div>
+    <script src="../scripts/exponencial.js"></script>
+</body>
+</html>
